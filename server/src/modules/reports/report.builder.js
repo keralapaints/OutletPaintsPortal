@@ -85,18 +85,26 @@ const entryValue = (entry, fallbackPointValue) =>
   round2(entry.totalPoints * (entry.pointValue ?? fallbackPointValue));
 
 /**
- * Day-wise report: every outlet's points for one date against its daily target.
+ * Day-wise report: every outlet's points for one date, plus where the outlet stands
+ * for the month so far (total up to that date, monthly target, balance still to go).
  *
  * @param {object} args
  * @param {string} args.date            'YYYY-MM-DD'
  * @param {object[]} args.entries       entries saved for that date
+ * @param {object[]} [args.monthEntries] entries of the same month up to and including that date
  * @param {object[]} args.outlets       all outlets
  * @param {object[]} args.products      all products, in display order
  * @param {object} args.targets         resolved targets keyed by outlet id
  * @param {number} args.pointValue      current rupee value of a point
  */
-export function buildDailyReport({ date, entries, outlets, products, targets, pointValue }) {
+export function buildDailyReport({ date, entries, monthEntries = [], outlets, products, targets, pointValue }) {
   const entryByOutlet = new Map(entries.map((entry) => [String(entry.outlet), entry]));
+
+  const monthPointsByOutlet = new Map();
+  for (const entry of monthEntries) {
+    const outletId = String(entry.outlet);
+    monthPointsByOutlet.set(outletId, round2((monthPointsByOutlet.get(outletId) || 0) + entry.totalPoints));
+  }
 
   // Deactivated outlets are shown only if they have points on this date.
   const visibleOutlets = outlets.filter((outlet) => outlet.isActive || entryByOutlet.has(String(outlet._id)));
@@ -106,6 +114,7 @@ export function buildDailyReport({ date, entries, outlets, products, targets, po
     const entry = entryByOutlet.get(outletId);
     const target = targets[outletId] || NO_TARGET;
     const totalPoints = entry ? entry.totalPoints : 0;
+    const monthPoints = monthPointsByOutlet.get(outletId) || 0;
 
     return {
       outletId,
@@ -123,12 +132,19 @@ export function buildDailyReport({ date, entries, outlets, products, targets, po
       variance: round2(totalPoints - target.dailyTarget),
       value: entry ? entryValue(entry, pointValue) : 0,
       byProduct: productBreakdown(entry),
+      // Month so far, up to and including this date.
+      monthPoints,
+      monthlyTarget: target.monthlyTarget,
+      monthBalance: round2(Math.max(0, target.monthlyTarget - monthPoints)),
+      monthAchievement: percentOf(monthPoints, target.monthlyTarget),
     };
   });
 
   const totalPoints = sum(rows, (row) => row.totalPoints);
   const dailyTarget = sum(rows, (row) => row.dailyTarget);
   const submittedCount = rows.filter((row) => row.submitted).length;
+  const monthPoints = sum(rows, (row) => row.monthPoints);
+  const monthlyTarget = sum(rows, (row) => row.monthlyTarget);
 
   return {
     date,
@@ -146,6 +162,13 @@ export function buildDailyReport({ date, entries, outlets, products, targets, po
       achievement: percentOf(totalPoints, dailyTarget),
       variance: round2(totalPoints - dailyTarget),
       value: sum(rows, (row) => row.value),
+    },
+    // All outlets together for the month so far, measured against the combined target.
+    monthTotals: {
+      points: monthPoints,
+      target: monthlyTarget,
+      balance: round2(Math.max(0, monthlyTarget - monthPoints)),
+      achievement: percentOf(monthPoints, monthlyTarget),
     },
   };
 }

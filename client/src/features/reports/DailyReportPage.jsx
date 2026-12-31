@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { reportsApi } from '../../api/index.js';
 import PageHeader from '../../components/layout/PageHeader.jsx';
@@ -9,26 +8,32 @@ import Panel from '../../components/ui/Panel.jsx';
 import Stat from '../../components/ui/Stat.jsx';
 import { EmptyState, ErrorNotice, Loading } from '../../components/ui/States.jsx';
 import StrokeProgress from '../../components/ui/StrokeProgress.jsx';
-import Swatch from '../../components/ui/Swatch.jsx';
 import { useFetch } from '../../hooks/useFetch.js';
-import { formatDate, formatLongDate, isDateKey, todayKey } from '../../utils/dates.js';
-import { cx, formatMoney, formatPercent, formatPoints, toneFor } from '../../utils/format.js';
-import Achievement from './components/Achievement.jsx';
+import { formatDate, formatLongDate, formatMonthName, isDateKey, todayKey } from '../../utils/dates.js';
+import { cx, formatPercent, formatPoints } from '../../utils/format.js';
 import ProductSalesTable from './components/ProductSalesTable.jsx';
 import ReportActions from './components/ReportActions.jsx';
 import { exportDailyReport } from './exporters.js';
+
+/** What is left to reach a monthly target: a figure, "Reached", or a dash when no target is set. */
+function Balance({ target, balance }) {
+  if (!(target > 0)) return <span className="muted">–</span>;
+  if (balance <= 0) return <Badge tone="good">Reached</Badge>;
+  return formatPoints(balance);
+}
 
 export default function DailyReportPage() {
   const [params, setParams] = useSearchParams();
   const today = todayKey();
   const dateParam = params.get('date');
   const date = isDateKey(dateParam) && dateParam <= today ? dateParam : today;
-  const [metric, setMetric] = useState('points');
 
   const report = useFetch(() => reportsApi.daily(date), [date]);
   const data = report.data;
   const totals = data?.totals;
+  const month = data?.monthTotals;
   const pending = data ? data.outlets.filter((outlet) => !outlet.submitted) : [];
+  const monthName = formatMonthName(date.slice(0, 7));
 
   return (
     <>
@@ -43,7 +48,7 @@ export default function DailyReportPage() {
       {data && data.outlets.length === 0 && (
         <Panel>
           <EmptyState title="No outlets yet" action={<Button variant="primary" icon="plus" to="/outlets">Add an outlet</Button>}>
-            The day report lists every outlet's points against its target. Add your outlets to get started.
+            The day report lists every outlet's points for the day and where it stands against its monthly target.
           </EmptyState>
         </Panel>
       )}
@@ -60,21 +65,17 @@ export default function DailyReportPage() {
                 <p className="headline__label">Points for the day</p>
                 <p className="headline__number">{formatPoints(totals.totalPoints)}</p>
                 <p className="headline__context">
-                  {totals.dailyTarget > 0
-                    ? `${formatPercent(totals.achievement)} of the ${formatPoints(totals.dailyTarget)} point target`
-                    : 'No daily targets set'}
+                  {month.target > 0
+                    ? `${monthName} so far: ${formatPercent(month.achievement)} of the ${formatPoints(month.target)} point target`
+                    : 'No monthly targets set'}
                 </p>
-                <StrokeProgress value={totals.totalPoints} target={totals.dailyTarget} size="lg" />
+                <StrokeProgress value={month.points} target={month.target} size="lg" label="Progress towards the monthly target" />
               </div>
               <dl className="stats">
                 <Stat label="Outlets submitted" value={`${totals.submittedCount} of ${totals.outletCount}`} />
-                <Stat
-                  label={totals.variance >= 0 ? 'Above target' : 'Short of target'}
-                  value={formatPoints(Math.abs(totals.variance))}
-                  tone={totals.dailyTarget > 0 ? toneFor(totals.achievement) : undefined}
-                />
-                <Stat label="Packs sold" value={formatPoints(totals.totalPacks)} />
-                <Stat label="Value" value={formatMoney(totals.value)} sub={`at ${formatMoney(data.pointValue)} a point`} />
+                <Stat label={`${monthName} so far`} value={formatPoints(month.points)} />
+                <Stat label="Monthly target" value={month.target > 0 ? formatPoints(month.target) : '–'} />
+                <Stat label="Balance" value={month.target > 0 ? formatPoints(month.balance) : '–'} />
               </dl>
             </div>
           </Panel>
@@ -95,34 +96,16 @@ export default function DailyReportPage() {
             </div>
           )}
 
-          <Panel
-            title="Outlet-wise points"
-            actions={
-              <div className="segmented" role="group" aria-label="Show">
-                <button type="button" className={cx(metric === 'points' && 'is-on')} onClick={() => setMetric('points')}>
-                  Points
-                </button>
-                <button type="button" className={cx(metric === 'quantity' && 'is-on')} onClick={() => setMetric('quantity')}>
-                  Quantity
-                </button>
-              </div>
-            }
-          >
+          <Panel title="Outlet-wise points" description={`Month so far counts ${monthName} up to ${formatDate(date)}.`}>
             <div className="table-wrap">
-              <table className="table table--matrix">
+              <table className="table table--compact">
                 <thead>
                   <tr>
                     <th>Outlet</th>
-                    {data.products.map((product) => (
-                      <th key={product.productId} className="num table__product-col">
-                        <Swatch color={product.color} size="sm" />
-                        {product.name}
-                      </th>
-                    ))}
-                    <th className="num">{metric === 'points' ? 'Total' : 'Packs'}</th>
-                    <th className="num">Target</th>
-                    <th className="num">Achieved</th>
-                    <th className="num">Value</th>
+                    <th className="num">Today</th>
+                    <th className="num">Month so far</th>
+                    <th className="num">Monthly target</th>
+                    <th className="num">Balance</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -135,37 +118,26 @@ export default function DailyReportPage() {
                         {!outlet.submitted && <Badge>Not submitted</Badge>}
                         {outlet.notes && <span className="table__note">{outlet.notes}</span>}
                       </th>
-                      {data.products.map((product) => {
-                        const cell = outlet.byProduct[product.productId];
-                        return (
-                          <td key={product.productId} className="num">
-                            {cell ? formatPoints(cell[metric]) : <span className="muted">–</span>}
-                          </td>
-                        );
-                      })}
                       <td className="num table__strong">
-                        {outlet.submitted ? formatPoints(metric === 'points' ? outlet.totalPoints : outlet.totalPacks) : '–'}
+                        {outlet.submitted ? formatPoints(outlet.totalPoints) : <span className="muted">–</span>}
                       </td>
-                      <td className="num">{outlet.dailyTarget > 0 ? formatPoints(outlet.dailyTarget) : '–'}</td>
-                      <td className="num">{outlet.submitted ? <Achievement value={outlet.achievement} /> : <span className="muted">–</span>}</td>
-                      <td className="num">{outlet.submitted ? formatMoney(outlet.value) : '–'}</td>
+                      <td className="num">{formatPoints(outlet.monthPoints)}</td>
+                      <td className="num">
+                        {outlet.monthlyTarget > 0 ? formatPoints(outlet.monthlyTarget) : <span className="muted">Not set</span>}
+                      </td>
+                      <td className="num">
+                        <Balance target={outlet.monthlyTarget} balance={outlet.monthBalance} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
                   <tr>
                     <th scope="row">All outlets</th>
-                    {data.products.map((product) => (
-                      <td key={product.productId} className="num">
-                        {formatPoints(product[metric])}
-                      </td>
-                    ))}
-                    <td className="num">{formatPoints(metric === 'points' ? totals.totalPoints : totals.totalPacks)}</td>
-                    <td className="num">{totals.dailyTarget > 0 ? formatPoints(totals.dailyTarget) : '–'}</td>
-                    <td className="num">
-                      <Achievement value={totals.achievement} />
-                    </td>
-                    <td className="num">{formatMoney(totals.value)}</td>
+                    <td className="num">{formatPoints(totals.totalPoints)}</td>
+                    <td className="num">{formatPoints(month.points)}</td>
+                    <td className="num">{month.target > 0 ? formatPoints(month.target) : '–'}</td>
+                    <td className="num">{month.target > 0 ? formatPoints(month.balance) : '–'}</td>
                   </tr>
                 </tfoot>
               </table>

@@ -13,41 +13,27 @@ function productRows(products) {
   }
   return rows;
 }
-
 export function exportDailyReport(report) {
-  const { totals } = report;
-  const products = report.products;
+  const { totals, monthTotals } = report;
 
   const rows = [
     [`${report.companyName} - Day report`],
     ['Date', formatDate(report.date)],
     ['Outlets submitted', `${totals.submittedCount} of ${totals.outletCount}`],
     blank,
-    ['Outlet', 'Status', ...products.map((p) => `${p.name} (points)`), 'Total points', 'Daily target', 'Achieved %', 'Difference', 'Value (Rs)', 'Note'],
+    ['Outlet', 'Status', "Today's points", 'Month so far', 'Monthly target', 'Balance', 'Note'],
     ...report.outlets.map((outlet) => [
       outlet.name,
       outlet.submitted ? 'Submitted' : 'Not submitted',
-      ...products.map((p) => outlet.byProduct[p.productId]?.points ?? 0),
       outlet.totalPoints,
-      outlet.dailyTarget,
-      pct(outlet.achievement),
-      outlet.variance,
-      outlet.value,
+      outlet.monthPoints,
+      outlet.monthlyTarget,
+      outlet.monthBalance,
       outlet.notes,
     ]),
-    [
-      'All outlets',
-      '',
-      ...products.map((p) => p.points),
-      totals.totalPoints,
-      totals.dailyTarget,
-      pct(totals.achievement),
-      totals.variance,
-      totals.value,
-      '',
-    ],
+    ['All outlets', '', totals.totalPoints, monthTotals.points, monthTotals.target, monthTotals.balance, ''],
     blank,
-    ...productRows(products),
+    ...productRows(report.products),
   ];
 
   downloadCsv(`day-report-${report.date}.csv`, rows);

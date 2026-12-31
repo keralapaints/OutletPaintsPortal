@@ -122,4 +122,53 @@
   .login__head {
     padding: var(--space-4) var(--space-5);
   }
+
+  /* Tables with only a few columns shrink to fit the screen instead of scrolling sideways. */
+  .table--compact th,
+  .table--compact td {
+    padding: 0.6rem 0.2rem;
+    font-size: 0.75rem;
+  }
+
+  .table--compact thead th {
+    white-space: normal;
+    line-height: 1.2;
+    vertical-align: bottom;
+  }
+
+  .table--compact th:first-child {
+    padding-left: 0.4rem;
+  }
+
+  .table--compact th:last-child,
+  .table--compact td:last-child {
+    padding-right: 0.4rem;
+  }
+
+  .table--compact .table__link {
+    margin-right: 0;
+  }
+
+  .table--compact .badge {
+    padding: 2px 6px;
+    font-size: 0.64rem;
+  }
+}
+
+/* The smallest phones. */
+@media (max-width: 380px) {
+  .table--compact th,
+  .table--compact td {
+    padding: 0.55rem 0.12rem;
+    font-size: 0.7rem;
+  }
+
+  .table--compact th:first-child {
+    padding-left: 0.3rem;
+  }
+
+  .table--compact th:last-child,
+  .table--compact td:last-child {
+    padding-right: 0.3rem;
+  }
 }

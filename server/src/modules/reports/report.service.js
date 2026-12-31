@@ -18,9 +18,15 @@ async function loadReferenceData(month) {
 }
 
 export async function getDailyReport(date) {
-  const [entries, reference] = await Promise.all([Entry.find({ date }).lean(), loadReferenceData(monthOf(date))]);
+  const month = monthOf(date);
+  const [entries, monthEntries, reference] = await Promise.all([
+    Entry.find({ date }).lean(),
+    // Only the totals are needed to add up each outlet's month so far.
+    Entry.find({ month, date: { $lte: date } }).select('outlet totalPoints').lean(),
+    loadReferenceData(month),
+  ]);
   const { companyName, ...data } = reference;
-  return { companyName, ...buildDailyReport({ date, entries, ...data }) };
+  return { companyName, ...buildDailyReport({ date, entries, monthEntries, ...data }) };
 }
 
 export async function getMonthlyReport(month) {

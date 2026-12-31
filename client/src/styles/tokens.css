@@ -1,0 +1,84 @@
+/*
+  Design tokens. Change the look of the whole portal from here.
+
+  Kerala Paints dark theme. The two logo colours lead: sky blue for actions and
+  progress, navy for the background and surfaces. Amber marks targets, red marks
+  shortfalls, green marks targets met.
+*/
+:root {
+  /* Tells the browser to draw date pickers, dropdowns and scrollbars in dark. */
+  color-scheme: dark;
+
+  /* Logo colours, for reference and for the page background */
+  --brand-navy: #2c2e79;
+  --brand-sky: #25b2e7;
+  --plate: #ffffff; /* the logo always sits on white */
+
+  /* Ink (text) */
+  --ink: #eef1fb;
+  --ink-soft: #adb5d2;
+  --ink-faint: #7f88ab;
+
+  /* Action colour (logo sky blue) and status colours */
+  --lacquer: #25b2e7;
+  --lacquer-deep: #74d1f6;
+  --lacquer-tint: rgba(37, 178, 231, 0.16);
+  --on-primary: #071233; /* text on a sky-blue button */
+  --pigment: #f6b93b;
+  --pigment-deep: #f8c965;
+  --pigment-ink: #fad98c;
+  --pigment-tint: rgba(246, 185, 59, 0.15);
+  --oxide: #ef6a5b;
+  --oxide-ink: #ffaba1;
+  --oxide-tint: rgba(239, 106, 91, 0.17);
+  --leaf: #5fd08a;
+  --leaf-ink: #a6ecc1;
+  --leaf-tint: rgba(95, 208, 138, 0.15);
+
+  /* Surfaces */
+  --paper: #080a1c;
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-strong: rgba(23, 27, 62, 0.92);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --surface-solid: #1c2152; /* opaque raised surface: dialogs, the running-total bar */
+  --sticky-cell: #10132e; /* first column of wide tables while scrolling sideways */
+  --sticky-cell-total: #161b45;
+  --total-row: rgba(37, 178, 231, 0.1); /* totals row at the foot of a table */
+  --row-muted: rgba(0, 0, 0, 0.22); /* table rows for outlets that have not submitted */
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.19);
+  --field: rgba(0, 0, 0, 0.3);
+  --field-focus: rgba(0, 0, 0, 0.42);
+  --hover: rgba(255, 255, 255, 0.07);
+  --tint: rgba(255, 255, 255, 0.08); /* neutral fill: tracks, neutral badges */
+  --scrim: rgba(3, 4, 14, 0.7);
+
+  --shadow-panel: 0 24px 48px -30px rgba(0, 0, 0, 0.85), 0 2px 6px -3px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
+  --glow: 0 0 0 1px rgba(37, 178, 231, 0.55), 0 10px 30px -12px rgba(37, 178, 231, 0.6);
+  --blur: saturate(150%) blur(20px);
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Instrument Sans Variable', 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.78rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.6rem;
+  --text-2xl: 2.4rem;
+  --text-3xl: 3.4rem;
+
+  /* Shape and space */
+  --radius-panel: 20px;
+  --radius-control: 11px;
+  --radius-chip: 5px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --sidebar-width: 256px;
+  --bottomnav-height: 62px;
+}

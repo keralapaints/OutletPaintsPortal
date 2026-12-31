@@ -1,0 +1,238 @@
+/*
+  Kerala Paints dark theme.
+
+  Loaded after the base styles. tokens.css sets the colours; this file styles the
+  logo and re-points the places where a light colour was written out directly.
+*/
+
+/* Page background: washes of the logo's navy and sky blue. */
+body::before {
+  background:
+    radial-gradient(60vmax 48vmax at 0% -10%, rgba(62, 66, 176, 0.55), transparent 62%),
+    radial-gradient(44vmax 38vmax at 105% 4%, rgba(37, 178, 231, 0.2), transparent 62%),
+    radial-gradient(52vmax 44vmax at 90% 110%, rgba(44, 46, 121, 0.62), transparent 62%),
+    radial-gradient(40vmax 38vmax at -6% 100%, rgba(37, 178, 231, 0.12), transparent 62%), var(--paper);
+}
+
+/* ---------- Logo ---------- */
+
+/* logo.png is the dark-background version (white and sky-blue lettering), so it sits
+   straight on the page with nothing behind it. */
+.brandplate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.brandplate img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Sidebar: logo on top, the portal's name underneath. */
+.brand {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: 0;
+}
+
+.brand .brandplate {
+  justify-content: flex-start;
+  padding: var(--space-1) var(--space-2) 0;
+}
+
+.brand__sub {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+
+/* Sign-in: the logo sits above the form, with a thin sky-blue rule under it. */
+.login__head {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  border-bottom: 2px solid var(--brand-sky);
+}
+
+.login__brand {
+  display: block;
+}
+
+/* ---------- Navigation ---------- */
+.nav__link:hover {
+  background: var(--hover);
+}
+
+.nav__link--active,
+.nav__link--active:hover {
+  color: var(--on-primary);
+  box-shadow: var(--glow);
+}
+
+.sidebar-scrim {
+  background: var(--scrim);
+}
+
+/* ---------- Buttons and fields ---------- */
+.btn--primary,
+.btn--primary:hover:not(:disabled),
+.btn--danger,
+.toast {
+  color: var(--on-primary);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--surface-solid);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: #f58677;
+}
+
+.input:focus {
+  background: var(--field-focus);
+}
+
+.segmented {
+  background: var(--tint);
+}
+
+.segmented button.is-on {
+  background: var(--lacquer);
+  color: var(--on-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Notices, badges, progress ---------- */
+.notice--error {
+  border-color: rgba(239, 106, 91, 0.38);
+  color: var(--oxide-ink);
+}
+
+.notice--warn {
+  border-color: rgba(246, 185, 59, 0.32);
+  color: var(--pigment-ink);
+}
+
+.notice--good {
+  border-color: rgba(95, 208, 138, 0.32);
+  color: var(--leaf-ink);
+}
+
+.badge--neutral {
+  background: var(--tint);
+}
+
+.badge--good {
+  color: var(--leaf-ink);
+}
+
+.badge--bad {
+  color: var(--oxide-ink);
+}
+
+.swatch {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.stroke__track {
+  background: var(--tint);
+}
+
+.loading__dot:nth-child(2) {
+  background: var(--plate);
+}
+
+.loading__dot:nth-child(3) {
+  background: #5a5fd6;
+}
+
+/* ---------- Tables ---------- */
+.table thead th {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.table tbody tr:hover {
+  background: var(--hover);
+}
+
+.table tfoot th,
+.table tfoot td {
+  background: var(--total-row);
+}
+
+.table__row--pending th,
+.table__row--pending td {
+  background: var(--row-muted);
+}
+
+.table--matrix th:first-child {
+  background: var(--sticky-cell);
+}
+
+.table--matrix tfoot th:first-child {
+  background: var(--sticky-cell-total);
+}
+
+/* ---------- Dialogs and charts ---------- */
+.modal-backdrop {
+  background: var(--scrim);
+}
+
+.modal {
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+}
+
+.daybars__col:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.mix__bar {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- Enter points ---------- */
+.outlet-item:hover {
+  background: var(--hover);
+}
+
+.outlet-item--active,
+.outlet-item--active:hover {
+  background: var(--surface-solid);
+  border-color: var(--lacquer);
+  box-shadow: 0 8px 16px -12px rgba(0, 0, 0, 0.8);
+}
+
+.chip {
+  border: 1px solid var(--glass-edge);
+}
+
+.chip--filled {
+  border-color: transparent;
+  box-shadow: var(--glow);
+}
+
+.chip__band {
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.qty {
+  background: var(--field);
+}
+
+.summary-bar {
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+}
+
+.packs {
+  background: rgba(0, 0, 0, 0.2);
+}

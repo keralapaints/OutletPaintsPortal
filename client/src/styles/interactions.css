@@ -1,0 +1,133 @@
+/* Feedback for hover, focus, press and first appearance. Loaded after theme.css. */
+
+/* No grey flash or double-tap zoom when tapping controls on a phone. */
+a,
+button,
+input,
+select,
+textarea,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+.check {
+  touch-action: manipulation;
+}
+
+/* ---------- Buttons and rows ---------- */
+.btn--primary:hover:not(:disabled) {
+  box-shadow: var(--glow);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  border-color: var(--lacquer);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.table tbody tr,
+.today-list__row,
+.standing__row {
+  transition: background-color 120ms ease;
+}
+
+/* ---------- Progress and charts ---------- */
+
+/* The brush stroke paints itself in when it first appears. */
+.stroke__fill,
+.mix__bar {
+  transform-origin: left center;
+  animation: stroke-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes stroke-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.mix__row:hover .mix__bar {
+  filter: brightness(1.15);
+}
+
+/* Day bars rise on load and light up under the pointer. */
+.daybars__bar {
+  transform-origin: center bottom;
+  animation: bar-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.daybars__col:hover:not(:disabled) .daybars__bar,
+.daybars__col:focus-visible .daybars__bar {
+  opacity: 1;
+  background: var(--lacquer-deep);
+}
+
+@keyframes bar-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---------- Enter points ---------- */
+
+/* Product cards: the colour band is muted until the card is in use. */
+.chip {
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.chip__band {
+  opacity: 0.62;
+  transition: opacity 160ms ease;
+}
+
+.chip--static .chip__band,
+.chip--filled .chip__band,
+.chip:hover .chip__band,
+.chip:focus-within .chip__band {
+  opacity: 1;
+}
+
+.chip:hover,
+.chip:focus-within {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.chip--filled,
+.chip--filled:hover,
+.chip--filled:focus-within {
+  border-color: transparent;
+}
+
+/* A quantity box lights up once it holds a number. */
+.qty {
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.qty:has(.qty__input:not(:placeholder-shown)) {
+  border-color: var(--lacquer);
+  background: var(--lacquer-tint);
+}
+
+.qty__btn {
+  transition: background-color 100ms ease, color 100ms ease, transform 80ms ease;
+}
+
+.qty__btn:active:not(:disabled) {
+  transform: scale(0.86);
+  background: var(--lacquer);
+  color: var(--on-primary);
+}
+
+.outlet-item {
+  transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.outlet-item:active {
+  transform: scale(0.985);
+}

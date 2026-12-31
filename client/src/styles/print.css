@@ -1,0 +1,138 @@
+/* Printed reports: plain paper, no navigation, tables in full. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  /* Paper is white: switch the dark theme's colours back to ink on paper. */
+  :root {
+    color-scheme: light;
+    --ink: #14163f;
+    --ink-soft: #454a70;
+    --ink-faint: #737896;
+    --lacquer: #2c2e79;
+    --pigment-deep: #8a5d00;
+    --pigment-ink: #5d3f00;
+    --oxide: #b5412c;
+    --oxide-ink: #8c3020;
+    --leaf: #1f7d53;
+    --leaf-ink: #14553a;
+    --line: rgba(20, 22, 63, 0.14);
+    --line-strong: rgba(20, 22, 63, 0.3);
+    --tint: rgba(20, 22, 63, 0.08);
+    --hover: transparent;
+    --sticky-cell: transparent;
+    --sticky-cell-total: transparent;
+    --total-row: rgba(44, 46, 121, 0.08);
+    --row-muted: rgba(20, 22, 63, 0.05);
+  }
+
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  .bottomnav {
+    display: none !important;
+  }
+
+  .stroke__fill,
+  .daybars__bar,
+  .mix__bar {
+    animation: none;
+  }
+
+  body::before,
+  .no-print,
+  .sidebar,
+  .topbar,
+  .toasts {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .print-title {
+    font-family: var(--font-display);
+    font-size: 16pt;
+    font-weight: 700;
+  }
+
+  .shell {
+    display: block;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* The print title above the report already names the report and its date. */
+  .page-head {
+    display: none;
+  }
+
+  .stack {
+    gap: 10pt;
+  }
+
+  .panel {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid #c9d3d1;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  /* Long tables are allowed to run over pages; their header repeats. */
+  .panel:has(.table) {
+    break-inside: auto;
+  }
+
+  .table-wrap {
+    overflow: visible;
+  }
+
+  .table {
+    font-size: 9pt;
+  }
+
+  .table th,
+  .table td {
+    padding: 4pt 6pt;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tr {
+    break-inside: avoid;
+  }
+
+  .table--matrix th:first-child {
+    position: static;
+    box-shadow: none;
+  }
+
+  .table__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stroke__fill,
+  .badge,
+  .swatch,
+  .daybars__bar,
+  .daybars__target span,
+  .notice,
+  .table tfoot th,
+  .table tfoot td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
